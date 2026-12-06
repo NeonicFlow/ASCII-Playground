@@ -1,0 +1,42 @@
+<Window x:Class="ASCIIStudio.UI.Views.AsciiDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:ASCIIStudio.UI.Controls"
+        Title="ASCII Dialog"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        WindowStartupLocation="CenterOwner"
+        MinWidth="300"
+        MaxWidth="440"
+        ShowInTaskbar="False">
+    <controls:AsciiBox x:Name="FrameBox"
+                       UseDoubleBorder="True"
+                       Background="{DynamicResource PanelBrush}"
+                       BorderBrush="{DynamicResource AccentBrush}"
+                       Padding="10,8">
+        <StackPanel>
+            <TextBlock x:Name="MessageText"
+                       TextWrapping="Wrap"
+                       Margin="0,2,0,12"
+                       FontSize="12"
+                       LineHeight="17"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="OkButton"
+                        Content="OK"
+                        MinWidth="76"
+                        Click="OnOkClick"
+                        IsDefault="True"/>
+                <Button x:Name="CancelButton"
+                        Content="Cancel"
+                        MinWidth="76"
+                        Margin="8,0,0,0"
+                        Click="OnCancelClick"
+                        IsCancel="True"
+                        Visibility="Collapsed"/>
+            </StackPanel>
+        </StackPanel>
+    </controls:AsciiBox>
+</Window>

@@ -1,0 +1,53 @@
+<UserControl x:Class="ASCIIStudio.UI.Views.QrAsciiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ASCIIStudio.UI.Controls">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="295"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <controls:AsciiBox Grid.Column="0" Title="{Binding Loc[NavM4]}">
+            <StackPanel Margin="4">
+                <TextBlock Text="{Binding Loc[QrPayload]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                <TextBox Text="{Binding PayloadText, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True"
+                         Height="88"
+                         TextWrapping="Wrap"
+                         Margin="0,4,0,10"/>
+
+                <TextBlock Text="{Binding Loc[QrEcc]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                <ComboBox ItemsSource="{Binding EccLevels}" SelectedItem="{Binding EccLevel}" Margin="0,4,0,10"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                    <TextBlock Text="{Binding Loc[Scale]}" Margin="0,0,6,0"/>
+                    <TextBlock Text="{Binding Scale}" FontWeight="Bold"/>
+                </StackPanel>
+                <Slider Minimum="1" Maximum="4" Value="{Binding Scale}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,10"/>
+
+                <CheckBox Content="{Binding Loc[QrInvert]}" IsChecked="{Binding Invert}" Margin="0,2,0,14"/>
+
+                <Button Content="{Binding Loc[CopyPlain]}" Command="{Binding CopyQrCommand}" Margin="0,0,0,6"/>
+                <Button Content="{Binding Loc[ExportTxt]}" Command="{Binding ExportTxtCommand}"/>
+            </StackPanel>
+        </controls:AsciiBox>
+
+        <controls:AsciiBox Grid.Column="2" Title="{Binding Loc[QrOutput]}" UseDoubleBorder="True">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          Background="{DynamicResource InputBgBrush}"
+                          controls:ScrollPanBehavior.EnableMiddlePan="True">
+                <TextBlock Text="{Binding RenderedQr}"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontFamily="Consolas, Cascadia Mono"
+                           FontSize="12"
+                           TextWrapping="NoWrap"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Margin="12"/>
+            </ScrollViewer>
+        </controls:AsciiBox>
+    </Grid>
+</UserControl>

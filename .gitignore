@@ -1,0 +1,10 @@
+# Build artifacts
+bin/
+obj/
+dist/
+.vs/
+*.user
+*.suo
+*.pdb
+*.cache
+*.log

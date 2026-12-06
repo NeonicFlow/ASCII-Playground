@@ -1,0 +1,86 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:controls="clr-namespace:ASCIIStudio.UI.Controls"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <sys:String x:Key="SingleHorizRule">────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────</sys:String>
+    <sys:String x:Key="DoubleHorizRule">════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════</sys:String>
+    <sys:String x:Key="SingleVertRule" xml:space="preserve">│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│&#10;│</sys:String>
+    <sys:String x:Key="DoubleVertRule" xml:space="preserve">║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║&#10;║</sys:String>
+
+    <Style TargetType="{x:Type controls:AsciiBox}">
+        <Setter Property="Background" Value="{DynamicResource PanelBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+        <Setter Property="Padding" Value="6,4"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type controls:AsciiBox}">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Top Edge (Canvas prevents the repeating rule from inflating layout width) -->
+                        <TextBlock x:Name="TopLeft" Grid.Row="0" Grid.Column="0" Text="┌" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas"/>
+                        <Grid Grid.Row="0" Grid.Column="1" ClipToBounds="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="TopDashPrefix" Grid.Column="0" Text="─" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas"/>
+                            <TextBlock x:Name="TitleText" Grid.Column="1" Foreground="{DynamicResource AccentBrush}" FontFamily="Consolas" FontWeight="Bold"
+                                       Text="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, StringFormat='[ {0} ]'}"/>
+                            <Canvas Grid.Column="2" Height="16" ClipToBounds="True">
+                                <TextBlock x:Name="TopRule" Text="{StaticResource SingleHorizRule}" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas" TextWrapping="NoWrap"/>
+                            </Canvas>
+                        </Grid>
+                        <TextBlock x:Name="TopRight" Grid.Row="0" Grid.Column="2" Text="┐" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas"/>
+
+                        <!-- Middle Row (Canvas prevents vertical rail from inflating Auto-sized rows or dialogs!) -->
+                        <Canvas Grid.Row="1" Grid.Column="0" Width="8" ClipToBounds="True">
+                            <TextBlock x:Name="LeftRule" Text="{StaticResource SingleVertRule}" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas" LineHeight="14" LineStackingStrategy="BlockLineHeight"/>
+                        </Canvas>
+                        <ContentPresenter Grid.Row="1" Grid.Column="1" Margin="{TemplateBinding Padding}"/>
+                        <Canvas Grid.Row="1" Grid.Column="2" Width="8" ClipToBounds="True">
+                            <TextBlock x:Name="RightRule" Text="{StaticResource SingleVertRule}" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas" LineHeight="14" LineStackingStrategy="BlockLineHeight"/>
+                        </Canvas>
+
+                        <!-- Bottom Edge -->
+                        <TextBlock x:Name="BottomLeft" Grid.Row="2" Grid.Column="0" Text="└" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas"/>
+                        <Canvas Grid.Row="2" Grid.Column="1" Height="16" ClipToBounds="True">
+                            <TextBlock x:Name="BottomRule" Text="{StaticResource SingleHorizRule}" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas" TextWrapping="NoWrap"/>
+                        </Canvas>
+                        <TextBlock x:Name="BottomRight" Grid.Row="2" Grid.Column="2" Text="┘" Foreground="{TemplateBinding BorderBrush}" FontFamily="Consolas"/>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Title" Value="">
+                            <Setter TargetName="TitleText" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="TopDashPrefix" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="UseDoubleBorder" Value="True">
+                            <Setter TargetName="TopLeft" Property="Text" Value="╔"/>
+                            <Setter TargetName="TopRight" Property="Text" Value="╗"/>
+                            <Setter TargetName="BottomLeft" Property="Text" Value="╚"/>
+                            <Setter TargetName="BottomRight" Property="Text" Value="╝"/>
+                            <Setter TargetName="TopDashPrefix" Property="Text" Value="═"/>
+                            <Setter TargetName="TopRule" Property="Text" Value="{StaticResource DoubleHorizRule}"/>
+                            <Setter TargetName="BottomRule" Property="Text" Value="{StaticResource DoubleHorizRule}"/>
+                            <Setter TargetName="LeftRule" Property="Text" Value="{StaticResource DoubleVertRule}"/>
+                            <Setter TargetName="RightRule" Property="Text" Value="{StaticResource DoubleVertRule}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

@@ -1,0 +1,128 @@
+<UserControl x:Class="ASCIIStudio.UI.Views.ImageToAsciiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ASCIIStudio.UI.Controls"
+             xmlns:conv="clr-namespace:ASCIIStudio.UI.Converters"
+             AllowDrop="True"
+             Drop="OnFileDrop"
+             DragOver="OnDragOver">
+    <UserControl.Resources>
+        <conv:InverseNullToVisibilityConverter x:Key="InvNullVis"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <controls:AsciiBox Grid.Column="0" Title="{Binding Loc[M1Title]}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="4">
+                    <TextBlock Text="{Binding Loc[M1DropHint]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                    <TextBlock Text="{Binding ImagePath}" TextWrapping="Wrap" Margin="0,4,0,8" FontWeight="Bold"/>
+
+                    <UniformGrid Columns="2" Margin="0,0,0,10">
+                        <Button Content="{Binding Loc[OpenImage]}" Command="{Binding OpenImageCommand}" Margin="0,0,3,0"/>
+                        <Button Content="{Binding Loc[ClearImage]}" Command="{Binding ClearImageCommand}" Margin="3,0,0,0"/>
+                    </UniformGrid>
+
+                    <TextBlock Text="─────────────────────────────" Foreground="{DynamicResource BorderBrush}" Margin="0,0,0,8"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding Loc[PixelsPerChar]}" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding PixelsPerChar}" FontWeight="Bold"/>
+                        <TextBlock Text=" px" FontWeight="Bold"/>
+                    </StackPanel>
+                    <Slider Minimum="2" Maximum="40" Value="{Binding PixelsPerChar}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,6"/>
+                    <UniformGrid Columns="5" Margin="0,0,0,8">
+                        <Button Content="4px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="4" Margin="0,0,2,0" Padding="2,2" FontSize="11"/>
+                        <Button Content="8px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="8" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
+                        <Button Content="12px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="12" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
+                        <Button Content="16px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="16" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
+                        <Button Content="24px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="24" Margin="2,0,0,0" Padding="2,2" FontSize="11"/>
+                    </UniformGrid>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding Loc[DetailLabel]}" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding WidthChars}" FontWeight="Bold"/>
+                    </StackPanel>
+                    <Slider Minimum="12" Maximum="480" Value="{Binding WidthChars}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="{Binding Loc[RampPreset]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                    <ComboBox ItemsSource="{Binding PresetNames}" SelectedItem="{Binding SelectedPreset}" Margin="0,4,0,6"/>
+                    <TextBox Text="{Binding Ramp, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+
+                    <!-- Color Adjustments -->
+                    <TextBlock Text="{Binding Loc[ColorFilterLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                    <ComboBox ItemsSource="{Binding ColorFilters}" SelectedItem="{Binding ColorFilter}" Margin="0,4,0,8"/>
+
+                    <CheckBox Content="{Binding Loc[ColoredAscii]}" IsChecked="{Binding Colored}" Margin="0,0,0,8"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding Loc[BrightnessLabel]}" Margin="0,0,6,0" FontSize="12"/>
+                        <TextBlock Text="{Binding Brightness, StringFormat=F2}" FontWeight="Bold" FontSize="12"/>
+                    </StackPanel>
+                    <Slider Minimum="-0.4" Maximum="0.4" Value="{Binding Brightness}" Margin="0,0,0,6"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding Loc[ContrastLabel]}" Margin="0,0,6,0" FontSize="12"/>
+                        <TextBlock Text="{Binding Contrast, StringFormat=F2}" FontWeight="Bold" FontSize="12"/>
+                    </StackPanel>
+                    <Slider Minimum="0.5" Maximum="2.0" Value="{Binding Contrast}" Margin="0,0,0,6"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding Loc[SaturationLabel]}" Margin="0,0,6,0" FontSize="12"/>
+                        <TextBlock Text="{Binding Saturation, StringFormat=F2}" FontWeight="Bold" FontSize="12"/>
+                    </StackPanel>
+                    <Slider Minimum="0.0" Maximum="2.2" Value="{Binding Saturation}" Margin="0,0,0,6"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                        <TextBlock Text="{Binding Loc[Gamma]}" Margin="0,0,6,0" FontSize="12"/>
+                        <TextBlock Text="{Binding GammaDisplay, StringFormat=F2}" FontWeight="Bold" FontSize="12"/>
+                    </StackPanel>
+                    <Slider Minimum="0.4" Maximum="2.5" Value="{Binding GammaDisplay}"
+                            Thumb.DragCompleted="OnGammaCommit"
+                            PreviewMouseLeftButtonUp="OnGammaCommit"
+                            KeyUp="OnGammaCommit"
+                            Margin="0,0,0,6"/>
+
+                    <Button Content="{Binding Loc[ResetTone]}" Command="{Binding ResetToneCommand}" Margin="0,0,0,10" Padding="4,2" FontSize="11"/>
+
+                    <TextBlock Text="─────────────────────────────" Foreground="{DynamicResource BorderBrush}" Margin="0,0,0,8"/>
+                    <TextBlock Text="{Binding Loc[ExportHeader]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,0,0,6"/>
+                    <UniformGrid Columns="3" Margin="0,0,0,6">
+                        <Button Content=".TXT" Command="{Binding ExportTxtCommand}" Margin="0,0,3,0"/>
+                        <Button Content=".HTML" Command="{Binding ExportHtmlCommand}" Margin="2,0,2,0"/>
+                        <Button Content=".PNG" Command="{Binding ExportPngCommand}" Margin="3,0,0,0"/>
+                    </UniformGrid>
+                    <Button Content="{Binding Loc[CopyPlain]}" Command="{Binding CopyTextCommand}" Margin="0,4,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+        </controls:AsciiBox>
+
+        <controls:AsciiBox Grid.Column="2" Title="{Binding StatsText}" UseDoubleBorder="True">
+            <Grid Background="{DynamicResource InputBgBrush}">
+                <TextBlock Text="{Binding Loc[M1DropHint]}"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"
+                           Visibility="{Binding OutputDocument, Converter={StaticResource InvNullVis}}"/>
+                <ScrollViewer x:Name="PreviewScroller"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              controls:ScrollPanBehavior.EnableMiddlePan="True"
+                              SizeChanged="OnScrollerSizeChanged"
+                              PreviewMouseWheel="OnPreviewMouseWheel">
+                    <Viewbox x:Name="PreviewViewbox" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <controls:AsciiDocumentViewer Document="{Binding OutputDocument}"
+                                                      FontSize="10"
+                                                      Foreground="{DynamicResource TextPrimaryBrush}"
+                                                      Margin="4"/>
+                    </Viewbox>
+                </ScrollViewer>
+            </Grid>
+        </controls:AsciiBox>
+    </Grid>
+</UserControl>

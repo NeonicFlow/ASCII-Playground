@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ASCIIStudio.Converters/ASCIIStudio.Converters.csproj" />
+    <Project Path="src/ASCIIStudio.Core/ASCIIStudio.Core.csproj" />
+    <Project Path="src/ASCIIStudio.UI/ASCIIStudio.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ASCIIStudio.Tests/ASCIIStudio.Tests.csproj" />
+  </Folder>
+</Solution>

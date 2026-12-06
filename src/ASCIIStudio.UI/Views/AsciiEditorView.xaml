@@ -1,0 +1,318 @@
+<UserControl x:Class="ASCIIStudio.UI.Views.AsciiEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:ASCIIStudio.UI.Controls"
+             xmlns:conv="clr-namespace:ASCIIStudio.UI.Converters"
+             xmlns:editor="clr-namespace:ASCIIStudio.Core.Editor;assembly=ASCIIStudio.Core">
+    <UserControl.Resources>
+        <conv:EqualsToBoolConverter x:Key="EqBool"/>
+        <conv:HexToBrushConverter x:Key="HexBrush"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="292"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="8"/>
+            <ColumnDefinition Width="244"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left Tool, Brush Size, Text Stamp, Glyph & RGB Palette -->
+        <controls:AsciiBox Grid.Column="0" Title="{Binding Loc[NavM3]}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="4">
+                    <TextBlock Text="{Binding Loc[DrawingTools]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,0,0,4"/>
+                    <UniformGrid Columns="2" Margin="0,0,0,6">
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolBrush]}" Margin="0,0,3,3" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.Brush}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.Brush}}"/>
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolEraser]}" Margin="3,0,0,3" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.Eraser}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.Eraser}}"/>
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolFill]}" Margin="0,0,3,3" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.Fill}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.Fill}}"/>
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolLine]}" Margin="3,0,0,3" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.Line}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.Line}}"/>
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolRectOut]}" Margin="0,0,3,3" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.RectOutline}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.RectOutline}}"/>
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolRectFill]}" Margin="3,0,0,3" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.RectFilled}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.RectFilled}}"/>
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolPicker]}" Margin="0,0,3,0" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.Eyedropper}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.Eyedropper}}"/>
+                        <RadioButton Style="{StaticResource AsciiToolRadioStyle}" GroupName="EditorTools" Content="{Binding Loc[ToolText]}" Margin="3,0,0,0" Padding="4,3"
+                                     Command="{Binding SelectToolCommand}" CommandParameter="{x:Static editor:EditorTool.Text}"
+                                     IsChecked="{Binding ActiveTool, Mode=OneWay, Converter={StaticResource EqBool}, ConverterParameter={x:Static editor:EditorTool.Text}}"/>
+                    </UniformGrid>
+
+                    <!-- Brush Size (1x1..10x10 for Brush & Eraser) & Text Stamp -->
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,2">
+                        <TextBlock Text="{Binding Loc[BrushSizeLabel]}" FontSize="11" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding BrushSize, StringFormat='{}{0}x{0}'}" FontSize="11" FontWeight="Bold"/>
+                    </StackPanel>
+                    <Slider Minimum="1" Maximum="10" Value="{Binding BrushSize}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,6"/>
+
+                    <TextBlock Text="{Binding Loc[TextStampLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
+                    <TextBox Text="{Binding StampText, UpdateSourceTrigger=PropertyChanged}" Margin="0,2,0,8"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="{Binding Loc[ActiveGlyph]}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Width="30" Height="28" Background="{DynamicResource InputBgBrush}">
+                            <TextBlock Text="{Binding SelectedGlyph}" FontSize="15" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Foreground="{Binding SelectedColorHex, Converter={StaticResource HexBrush}}"/>
+                        </Border>
+                        <TextBox Text="{Binding SelectedGlyph, UpdateSourceTrigger=PropertyChanged}" Width="38" MaxLength="1" Margin="8,0,0,0" HorizontalContentAlignment="Center"/>
+                    </StackPanel>
+
+                    <TextBlock Text="DENSITY:" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
+                    <ItemsControl ItemsSource="{Binding DensityPalette}" Margin="0,2,0,6">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource AsciiTileButtonStyle}" Content="{Binding}" Width="28" Height="28" Margin="1.5" FontSize="12"
+                                        Command="{Binding DataContext.PickGlyphCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="DOUBLE BOX:" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
+                    <ItemsControl ItemsSource="{Binding BoxDoublePalette}" Margin="0,2,0,6">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource AsciiTileButtonStyle}" Content="{Binding}" Width="28" Height="28" Margin="1.5" FontSize="12"
+                                        Command="{Binding DataContext.PickGlyphCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="SINGLE BOX:" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
+                    <ItemsControl ItemsSource="{Binding BoxSinglePalette}" Margin="0,2,0,6">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource AsciiTileButtonStyle}" Content="{Binding}" Width="28" Height="28" Margin="1.5" FontSize="12"
+                                        Command="{Binding DataContext.PickGlyphCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Text="BLOCKS &amp; ARROWS:" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
+                    <ItemsControl ItemsSource="{Binding BlockPalette}" Margin="0,2,0,2">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource AsciiTileButtonStyle}" Content="{Binding}" Width="28" Height="28" Margin="1.5" FontSize="12"
+                                        Command="{Binding DataContext.PickGlyphCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding ArrowPalette}" Margin="0,0,0,6">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource AsciiTileButtonStyle}" Content="{Binding}" Width="28" Height="28" Margin="1.5" FontSize="12"
+                                        Command="{Binding DataContext.PickGlyphCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Collapsible extra symbols palette -->
+                    <Expander Header="{Binding Loc[MoreSymbols]}" Foreground="{DynamicResource TextPrimaryBrush}" FontFamily="Consolas" FontSize="11" Margin="0,0,0,8">
+                        <ItemsControl ItemsSource="{Binding ExtraSymbolsPalette}" Margin="0,4,0,0">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource AsciiTileButtonStyle}" Content="{Binding}" Width="28" Height="28" Margin="1.5" FontSize="12"
+                                            Command="{Binding DataContext.PickGlyphCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Expander>
+
+                    <!-- Detailed RGB Palette & Color Mixer -->
+                    <TextBlock Text="{Binding Loc[GlyphColor]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="10"/>
+                    <Grid Margin="0,3,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="32"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="{Binding SelectedColorHex, Converter={StaticResource HexBrush}}"
+                                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Height="26"/>
+                        <TextBox Grid.Column="2" Text="{Binding SelectedColorHex, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="4" Content="{Binding Loc[AddSwatch]}" Command="{Binding AddCurrentColorToPaletteCommand}" Padding="4,2" FontSize="11"/>
+                    </Grid>
+
+                    <Grid Margin="0,0,0,6">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="48"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="{Binding ColorR, StringFormat='R:{0,3}'}" FontSize="11" VerticalAlignment="Center"/>
+                        <Slider Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="255" Value="{Binding ColorR}" TickFrequency="1" IsSnapToTickEnabled="True"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="{Binding ColorG, StringFormat='G:{0,3}'}" FontSize="11" VerticalAlignment="Center"/>
+                        <Slider Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="255" Value="{Binding ColorG}" TickFrequency="1" IsSnapToTickEnabled="True"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="{Binding ColorB, StringFormat='B:{0,3}'}" FontSize="11" VerticalAlignment="Center"/>
+                        <Slider Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="255" Value="{Binding ColorB}" TickFrequency="1" IsSnapToTickEnabled="True"/>
+                    </Grid>
+
+                    <ItemsControl ItemsSource="{Binding ColorSwatches}" Margin="0,0,0,6">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource AsciiTileButtonStyle}" Width="26" Height="24" Margin="1.5" Padding="2"
+                                        ToolTip="{Binding}"
+                                        MouseRightButtonUp="OnSwatchRightClick"
+                                        Command="{Binding DataContext.PickColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                    <Border Width="18" Height="16" Background="{Binding Converter={StaticResource HexBrush}}"
+                                            BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"/>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <UniformGrid Columns="2" Margin="0,0,0,8">
+                        <Button Content="{Binding Loc[RemoveSwatch]}" Command="{Binding RemoveColorFromPaletteCommand}" Margin="0,0,3,0" Padding="4,2" FontSize="11"/>
+                        <Button Content="{Binding Loc[ResetPalette]}" Command="{Binding ResetPaletteCommand}" Margin="3,0,0,0" Padding="4,2" FontSize="11"/>
+                    </UniformGrid>
+
+                    <CheckBox Content="{Binding Loc[ShowGrid]}" IsChecked="{Binding ShowGrid}" Margin="0,2,0,4"/>
+                    <CheckBox Content="{Binding Loc[MirrorX]}" IsChecked="{Binding MirrorX}" Margin="0,2,0,4"/>
+                    <CheckBox Content="{Binding Loc[MirrorY]}" IsChecked="{Binding MirrorY}" Margin="0,2,0,6"/>
+                </StackPanel>
+            </ScrollViewer>
+        </controls:AsciiBox>
+
+        <!-- Center Interactive Canvas -->
+        <controls:AsciiBox Grid.Column="2" UseDoubleBorder="True" Title="{Binding CursorCoords}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="4,2,4,6">
+                    <Button Content="Undo" Command="{Binding UndoCommand}" Margin="0,0,4,0"/>
+                    <Button Content="Redo" Command="{Binding RedoCommand}" Margin="0,0,8,0"/>
+                    <Button Content="{Binding Loc[CopyPlain]}" Command="{Binding CopyArtCommand}" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding Loc[ZoomLabel]}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <Slider Minimum="0.3" Maximum="3.0" Value="{Binding CanvasZoom}" Width="85" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding HistoryText}" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}"/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1"
+                              HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Auto"
+                              Background="{DynamicResource WindowBgBrush}"
+                              controls:ScrollPanBehavior.EnableMiddlePan="True"
+                              PreviewMouseWheel="OnCanvasMouseWheel">
+                    <controls:AsciiCanvasControl ViewModel="{Binding}"
+                                                 Revision="{Binding Revision}"
+                                                 ShowGrid="{Binding ShowGrid}"
+                                                 Zoom="{Binding CanvasZoom}"
+                                                 UnderlayImage="{Binding UnderlayImage}"
+                                                 UnderlayOpacity="{Binding UnderlayOpacity}"
+                                                 Margin="10"/>
+                </ScrollViewer>
+            </Grid>
+        </controls:AsciiBox>
+
+        <!-- Right Layers, Transforms, Underlay & Export -->
+        <controls:AsciiBox Grid.Column="4" Title="{Binding Loc[LayersExport]}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="4">
+                    <TextBlock Text="{Binding Loc[Layers]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0,0,0,4"/>
+                    <ListBox ItemsSource="{Binding Layers}" SelectedItem="{Binding SelectedLayer}" Height="115" Margin="0,0,0,6">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <CheckBox IsChecked="{Binding IsVisible}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <UniformGrid Columns="2" Margin="0,0,0,6">
+                        <Button Content="+ Layer" Command="{Binding AddLayerCommand}" Margin="0,0,3,3"/>
+                        <Button Content="- Layer" Command="{Binding RemoveLayerCommand}" Margin="3,0,0,3"/>
+                        <Button Content="Dup" Command="{Binding DuplicateLayerCommand}" Margin="0,0,3,3"/>
+                        <Button Content="Merge ▼" Command="{Binding MergeLayerDownCommand}" Margin="3,0,0,3"/>
+                        <Button Content="Move ▲" Command="{Binding MoveLayerUpCommand}" Margin="0,0,3,0"/>
+                        <Button Content="Move ▼" Command="{Binding MoveLayerDownCommand}" Margin="3,0,0,0"/>
+                    </UniformGrid>
+                    <Button Content="Clear Layer" Command="{Binding ClearLayerCommand}" Margin="0,0,0,8"/>
+
+                    <TextBlock Text="{Binding Loc[TransformLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                    <UniformGrid Columns="2" Margin="0,4,0,4">
+                        <Button Content="Flip ↔" Command="{Binding FlipHorizontalCommand}" Margin="0,0,3,0"/>
+                        <Button Content="Flip ↕" Command="{Binding FlipVerticalCommand}" Margin="3,0,0,0"/>
+                    </UniformGrid>
+                    <UniformGrid Columns="4" Margin="0,0,0,8">
+                        <Button Content="←" Command="{Binding ShiftLayerCommand}" CommandParameter="L" Margin="0,0,2,0"/>
+                        <Button Content="↑" Command="{Binding ShiftLayerCommand}" CommandParameter="U" Margin="1,0,1,0"/>
+                        <Button Content="↓" Command="{Binding ShiftLayerCommand}" CommandParameter="D" Margin="1,0,1,0"/>
+                        <Button Content="→" Command="{Binding ShiftLayerCommand}" CommandParameter="R" Margin="2,0,0,0"/>
+                    </UniformGrid>
+
+                    <TextBlock Text="──────────────────────" Foreground="{DynamicResource BorderBrush}" Margin="0,0,0,6"/>
+                    <TextBlock Text="{Binding Loc[CanvasSize]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                    <Grid Margin="0,4,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Grid.Column="0" Text="{Binding CanvasWidth, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Grid.Column="1" Text="x" VerticalAlignment="Center" Margin="4,0"/>
+                        <TextBox Grid.Column="2" Text="{Binding CanvasHeight, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="3" Content="Set" Command="{Binding ResizeCanvasCommand}" Margin="6,0,0,0"/>
+                    </Grid>
+
+                    <TextBlock Text="──────────────────────" Foreground="{DynamicResource BorderBrush}" Margin="0,4,0,6"/>
+                    <TextBlock Text="{Binding Loc[TraceUnderlay]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                    <UniformGrid Columns="2" Margin="0,4,0,6">
+                        <Button Content="Load Img" Command="{Binding LoadUnderlayCommand}" Margin="0,0,3,0"/>
+                        <Button Content="Clear" Command="{Binding ClearUnderlayCommand}" Margin="3,0,0,0"/>
+                    </UniformGrid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding Loc[Opacity]}" FontSize="11" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding UnderlayOpacity, StringFormat=P0}" FontSize="11" FontWeight="Bold"/>
+                    </StackPanel>
+                    <Slider Minimum="0" Maximum="1" Value="{Binding UnderlayOpacity}" Margin="0,2,0,8"/>
+
+                    <TextBlock Text="──────────────────────" Foreground="{DynamicResource BorderBrush}" Margin="0,2,0,6"/>
+                    <Button Content="{Binding Loc[ImportTxt]}" Command="{Binding ImportTextFileCommand}" Margin="0,0,0,6"/>
+                    <UniformGrid Columns="3">
+                        <Button Content=".TXT" Command="{Binding ExportTxtCommand}" Margin="0,0,3,0"/>
+                        <Button Content=".HTML" Command="{Binding ExportHtmlCommand}" Margin="2,0,2,0"/>
+                        <Button Content=".PNG" Command="{Binding ExportPngCommand}" Margin="3,0,0,0"/>
+                    </UniformGrid>
+                </StackPanel>
+            </ScrollViewer>
+        </controls:AsciiBox>
+    </Grid>
+</UserControl>

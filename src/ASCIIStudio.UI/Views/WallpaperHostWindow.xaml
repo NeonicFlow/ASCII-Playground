@@ -1,0 +1,30 @@
+<Window x:Class="ASCIIStudio.UI.Views.WallpaperHostWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:ASCIIStudio.UI.Controls"
+        Title="ASCII Playground Live Wallpaper"
+        WindowStyle="None"
+        Background="#000000"
+        ShowActivated="False"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+    <Grid>
+        <!-- Live hardware-decoded MediaElement inside visual tree so RenderTargetBitmap captures video frames reliably -->
+        <MediaElement x:Name="VideoElement"
+                      Width="320"
+                      Height="180"
+                      HorizontalAlignment="Left"
+                      VerticalAlignment="Top"
+                      Stretch="Fill"
+                      LoadedBehavior="Manual"
+                      UnloadedBehavior="Manual"
+                      ScrubbingEnabled="True"
+                      Opacity="0.005"
+                      IsHitTestVisible="False"
+                      Panel.ZIndex="-1"/>
+
+        <Viewbox x:Name="HostViewbox" Stretch="Fill" Panel.ZIndex="1">
+            <controls:AsciiDocumentViewer x:Name="Viewer" FontSize="12" Foreground="#FFFFFF"/>
+        </Viewbox>
+    </Grid>
+</Window>
