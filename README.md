@@ -1,18 +1,55 @@
-# ASCII Playground v1.0.0
+<div align="center">
 
-Monochrome ASCII graphics studio for Windows (.NET 8, WPF) with an authentic pseudo-graphical UI.
+# ASCII Playground
 
-Author: **neonicflow** — [neonicflow.ru](https://neonicflow.ru) | [Boosty](https://boosty.to/neonicflow)
+**Монохромная ASCII-студия для Windows 10/11 (x64)**
 
-## Features
-- **Image -> ASCII** — Convert PNG/JPG/BMP/GIF into monochrome or RGB ASCII with pixels-per-character detail, brightness/contrast/saturation/color filters, mouse-wheel zoom, middle-mouse pan, and `.txt` / `.html` / `.png` export.
-- **Desktop Wallpaper** — Set photos as full-screen ASCII desktop wallpapers (`Stretch` or `Fit`) and play animated GIFs or videos (up to 60 FPS, optional audio) behind desktop icons.
-- **ASCII Editor** — Multi-layer `64x32` (resizable) canvas with brush/eraser (`1x1..10x10`), flood fill, lines, rectangles, text stamp, eyedropper, horizontal/vertical mirrors, layer shift/flip, RGB color mixer + custom palette, mouse-wheel zoom, and middle-mouse pan.
-- **QR Code -> ASCII** — Generate full-block (`██`) ASCII QR codes with error correction levels and scale control.
-- **Settings** — RU / EN interface and Auto (Windows) / Dark / Light monochrome themes.
+*«Изображения, живые обои, арты и QR-коды — в чистой эстетике символов»*
 
-## Build & Package
+[![Platform](https://img.shields.io/badge/Windows-10%20%2F%2011%20(x64)-181818?style=flat-square&logo=windows)](../../releases)
+[![Version](https://img.shields.io/badge/Версия-1.0.0-2B2B2B?style=flat-square)](../../releases)
+[![Languages](https://img.shields.io/badge/Языки-Русский%20%7C%20English-4C4A48?style=flat-square)](../../releases)
+[![Author](https://img.shields.io/badge/Разработчик-neonicflow-000000?style=flat-square)](https://neonicflow.ru)
+
+</div>
+
+---
+
+## Возможности
+
+| Раздел | Что умеет |
+| :--- | :--- |
+| **Картинка → ASCII** | Конвертация `PNG`, `JPG`, `BMP` и `GIF` в монохромный или цветной (`RGB`) ASCII-арт с настройкой детализации, яркости, контраста, насыщенности, гаммы и цветовых фильтров; масштаб колёсиком, перемещение средней кнопкой мыши и экспорт в `.txt`, `.html` и `.png` |
+| **Обои ПК** | Установка фото на рабочий стол (с заполнением экрана без полос) и живые ASCII-обои из `GIF` или видео (до **60 FPS**, с опциональным звуком) позади иконок рабочего стола |
+| **ASCII-редактор** | Многослойный редактор артов: кисть и ластик с настраиваемым размером, заливка, линии, прямоугольники, текст, пипетка, зеркальное рисование, сдвиг и отражение слоёв, расширенная таблица символов, `RGB`-палитра и панорамирование средней кнопкой мыши |
+| **QR-код** | Генерация блочных ASCII QR-кодов для ссылок и текста с настройкой коррекции ошибок и масштаба |
+| **Настройки и Язык** | Поддержка **Русского** и **English** языков, строгая чёрно-белая палитра и темы оформления (**Авто от Windows**, **Тёмная**, **Светлая**) |
+
+---
+
+## Установка
+
+Скачать установщик можно в разделе **[Releases](../../releases)**:
+
+1. Откройте последний релиз и скачайте **`ASCIIPlayground-Setup.exe`**.
+2. Запустите файл и следуйте инструкциям мастера установки (потребуется подтвердить запрос прав администратора для установки в `Program Files`).
+3. Готово — запускайте **ASCII Playground** с рабочего стола или из меню «Пуск».
+
+> [!NOTE]
+> При первом запуске скачанного установщика **Windows SmartScreen** может показать предупреждение *«Неизвестный издатель»*. Нажмите **«Подробнее» → «Выполнить в любом случае»**.
+
+---
+
+## Сборка из исходников
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File installer\build-release.ps1
 ```
-Outputs standalone `dist\portable\ASCIIPlayground.exe` and Windows installer `dist\setup\ASCIIPlayground-Setup.exe`.
+
+---
+
+<div align="center">
+
+Разработчик: **neonicflow** · [neonicflow.ru](https://neonicflow.ru) · [Boosty](https://boosty.to/neonicflow)
+
+</div>
