@@ -13,8 +13,7 @@ namespace ASCIIStudio.Setup
         public bool CreateStartMenuShortcut { get; set; } = true;
 
         public static string DefaultInstallDirectory => Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Programs",
+            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
             "ASCII Playground");
     }
 
@@ -22,7 +21,7 @@ namespace ASCIIStudio.Setup
     {
         private const string AppName = "ASCII Playground";
         private const string AppVersion = "1.0.0";
-        private const string Publisher = "ASCII Playground";
+        private const string Publisher = "neonicflow";
         private const string MainExeName = "ASCIIPlayground.exe";
         private const string UninstallExeName = "Uninstall.exe";
         private const string UninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\ASCIIPlayground";
@@ -52,7 +51,7 @@ namespace ASCIIStudio.Setup
             if (options.CreateDesktopShortcut)
             {
                 string desktopLnk = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
                     "ASCII Playground.lnk");
                 ShortcutHelper.CreateShortcut(desktopLnk, targetExe, targetDir, AppName);
             }
@@ -60,7 +59,7 @@ namespace ASCIIStudio.Setup
             if (options.CreateStartMenuShortcut)
             {
                 string startMenuDir = Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
                     "ASCII Playground");
                 Directory.CreateDirectory(startMenuDir);
 
@@ -79,7 +78,7 @@ namespace ASCIIStudio.Setup
 
             progress?.Invoke(95, "Registering in Windows Installed Apps...");
             long sizeKb = new FileInfo(targetExe).Length / 1024;
-            using (var key = Registry.CurrentUser.CreateSubKey(UninstallRegKey))
+            using (var key = Registry.LocalMachine.CreateSubKey(UninstallRegKey))
             {
                 if (key != null)
                 {
@@ -103,23 +102,29 @@ namespace ASCIIStudio.Setup
         public static void Uninstall(string? installDirOverride = null, Action<int, string>? progress = null)
         {
             progress?.Invoke(20, "Removing shortcuts...");
-            string desktopLnk = Path.Combine(
+            TryDeleteFile(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
+                "ASCII Playground.lnk"));
+            TryDeleteFile(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-                "ASCII Playground.lnk");
-            TryDeleteFile(desktopLnk);
+                "ASCII Playground.lnk"));
 
-            string startMenuDir = Path.Combine(
+            TryDeleteDirectory(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms),
+                "ASCII Playground"));
+            TryDeleteDirectory(Path.Combine(
                 Environment.GetFolderPath(Environment.SpecialFolder.Programs),
-                "ASCII Playground");
-            TryDeleteDirectory(startMenuDir);
+                "ASCII Playground"));
 
             progress?.Invoke(50, "Cleaning Windows registry...");
             string? installDir = installDirOverride;
-            using (var key = Registry.CurrentUser.OpenSubKey(UninstallRegKey, writable: false))
+            using (var key = Registry.LocalMachine.OpenSubKey(UninstallRegKey, writable: false)
+                ?? Registry.CurrentUser.OpenSubKey(UninstallRegKey, writable: false))
             {
                 if (string.IsNullOrWhiteSpace(installDir))
                     installDir = key?.GetValue("InstallLocation") as string;
             }
+            Registry.LocalMachine.DeleteSubKeyTree(UninstallRegKey, throwOnMissingSubKey: false);
             Registry.CurrentUser.DeleteSubKeyTree(UninstallRegKey, throwOnMissingSubKey: false);
 
             if (string.IsNullOrWhiteSpace(installDir))

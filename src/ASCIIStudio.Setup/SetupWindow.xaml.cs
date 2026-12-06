@@ -17,6 +17,13 @@ namespace ASCIIStudio.Setup
             InitializeComponent();
             _uninstallMode = uninstallMode;
 
+            BannerText.Text =
+                "   _   ___  ___ ___ ___   ___ _      _ __   _____ ___  ___  _   _ _  _ ___\n" +
+                "  /_\\ / __|/ __|_ _|_ _| | _ \\ |    /_\\ \\ / / __| _ \\/ _ \\| | | | \\| |   \\\n" +
+                " / _ \\\\__ \\ (__ | | | |  |  _/ |__ / _ \\ V / (_ |   / (_) | |_| | .` | |) |\n" +
+                "/_/ \\_\\___/\\___|___|___| |_| |____/_/ \\_\\_| \\___|_|_\\\\___/ \\___/|_|\\_|___/\n" +
+                "  ASCII Playground v1.0.0 // Windows x64 Installer";
+
             PathBox.Text = string.IsNullOrWhiteSpace(initialDir)
                 ? InstallOptions.DefaultInstallDirectory
                 : initialDir;
@@ -42,7 +49,7 @@ namespace ASCIIStudio.Setup
         {
             using (var dlg = new System.Windows.Forms.FolderBrowserDialog())
             {
-                dlg.Description = "Select GLYPHFORGE installation folder";
+                dlg.Description = "Выберите папку для установки ASCII Playground";
                 dlg.SelectedPath = PathBox.Text;
                 if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
                     PathBox.Text = dlg.SelectedPath;
@@ -118,7 +125,7 @@ namespace ASCIIStudio.Setup
                 int clamped = Math.Max(0, Math.Min(100, percent));
                 const int barWidth = 40;
                 int filled = (clamped * barWidth) / 100;
-                string bar = new string('▓', filled) + new string('░', barWidth - filled);
+                string bar = new string('#', filled) + new string('-', barWidth - filled);
                 AsciiProgressText.Text = $"[{bar}] {clamped,3}%";
                 StatusText.Text = message;
             });

@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="ASCII Playground // Setup"
         Icon="pack://application:,,,/Assets/app.ico"
-        Width="660"
-        Height="460"
+        Width="700"
+        Height="500"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
@@ -109,13 +109,7 @@
             </Grid>
 
             <Border Grid.Row="1" Background="#0D0D0D" BorderBrush="#555555" BorderThickness="1" Padding="10,8" Margin="0,0,0,12">
-                <TextBlock Foreground="#E0E0E0" FontSize="11" TextWrapping="NoWrap">
-    ___   _____ ______________   ____  __    _____  ____________  ____  __  ___   ______
-   /   | / ___// ____/  _/  _/  / __ \/ /   /   \ \/ / ____/ __ \/ __ \/ / / / | / / __ \
-  / /| | \__ \/ /    / / / /   / /_/ / /   / /| |\  / / __/ /_/ / / / / / / /  |/ / / / /
- / ___ |___/ / /____/ /_/ /   / ____/ /___/ ___ |/ / /_/ / _, _/ /_/ / /_/ / /|  / /_/ /
-/_/  |_/____/\____/___/___/  /_/   /_____/_/  |_/_/\____/_/ |_|\____/\____/_/ |_/\____/
-   Standalone ASCII Graphics Suite // Windows x64 Self-Contained Installer</TextBlock>
+                <TextBlock x:Name="BannerText" Foreground="#E0E0E0" FontFamily="Consolas" FontSize="11" TextWrapping="NoWrap"/>
             </Border>
 
             <StackPanel Grid.Row="2" x:Name="InstallPanel">
@@ -141,8 +135,8 @@
             </StackPanel>
 
             <StackPanel Grid.Row="3" Margin="0,12,0,12">
-                <TextBlock x:Name="StatusText" Text="Готово к установке." Foreground="#FFFFFF" Margin="0,0,0,4"/>
-                <TextBlock x:Name="AsciiProgressText" Text="[░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░]   0%" Foreground="#FFFFFF" FontWeight="Bold"/>
+                <TextBlock x:Name="StatusText" Text="Готово к установке." Foreground="#FFFFFF" Margin="0,0,0,8"/>
+                <TextBlock x:Name="AsciiProgressText" Text="[----------------------------------------]   0%" Foreground="#FFFFFF" FontFamily="Consolas" FontWeight="Bold"/>
             </StackPanel>
 
             <Grid Grid.Row="4">
