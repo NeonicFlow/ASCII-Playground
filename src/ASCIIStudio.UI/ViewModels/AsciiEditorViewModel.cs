@@ -67,6 +67,8 @@ public sealed partial class AsciiEditorViewModel : ObservableObject, IHotkeyHand
     [ObservableProperty] private double _canvasZoom = 1.0;
     [ObservableProperty] private int _canvasWidth = 64;
     [ObservableProperty] private int _canvasHeight = 32;
+    [ObservableProperty] private string _canvasBackgroundHex = "#000000";
+    [ObservableProperty] private Color _canvasBackgroundColor = Colors.Black;
     [ObservableProperty] private BitmapSource? _underlayImage;
     [ObservableProperty] private double _underlayOpacity = 0.25;
     [ObservableProperty] private string _cursorCoords = "X:0 Y:0";
@@ -139,6 +141,19 @@ public sealed partial class AsciiEditorViewModel : ObservableObject, IHotkeyHand
         finally
         {
             _syncingColor = false;
+        }
+    }
+
+    partial void OnCanvasBackgroundHexChanged(string value)
+    {
+        try
+        {
+            var c = (Color)ColorConverter.ConvertFromString(value);
+            CanvasBackgroundColor = Color.FromRgb(c.R, c.G, c.B);
+            NotifyCanvasChanged();
+        }
+        catch
+        {
         }
     }
 
@@ -359,18 +374,28 @@ public sealed partial class AsciiEditorViewModel : ObservableObject, IHotkeyHand
     private void CopyArt() => _exportHelper.CopyToClipboard(BuildFlattened().ToPlainText());
 
     [RelayCommand]
+    private void SetBackgroundFromSelected() => CanvasBackgroundHex = SelectedColorHex;
+
+    [RelayCommand]
+    private void SetBackgroundHex(string hex)
+    {
+        if (!string.IsNullOrWhiteSpace(hex))
+            CanvasBackgroundHex = hex;
+    }
+
+    [RelayCommand]
     private void ExportTxt() => _exportHelper.ExportSpecificFormat(BuildFlattened(), "ascii-art", ".txt");
 
     [RelayCommand]
-    private void ExportHtml() => _exportHelper.ExportSpecificFormat(BuildFlattened(), "ascii-art", ".html");
+    private void ExportHtml() => _exportHelper.ExportSpecificFormat(BuildFlattened(), "ascii-art", ".html", CanvasBackgroundColor);
 
     [RelayCommand]
-    private void ExportPng() => _exportHelper.ExportSpecificFormat(BuildFlattened(), "ascii-art", ".png");
+    private void ExportPng() => _exportHelper.ExportSpecificFormat(BuildFlattened(), "ascii-art", ".png", CanvasBackgroundColor);
 
     public void OnUndo() => Undo();
     public void OnRedo() => Redo();
     public void OnOpen() => ImportTextFile();
-    public void OnSave() => _exportHelper.ExportDocument(BuildFlattened(), "ascii-art");
+    public void OnSave() => _exportHelper.ExportDocument(BuildFlattened(), "ascii-art", CanvasBackgroundColor);
     public void OnCopy() => CopyArt();
 
     public void OnPaste()

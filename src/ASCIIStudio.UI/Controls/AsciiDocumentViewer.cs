@@ -88,7 +88,7 @@ public sealed class AsciiDocumentViewer : FrameworkElement
         var typeface = new Typeface(FontFamily, FontStyles.Normal, FontWeights.Bold, FontStretches.Normal);
         var ft = new FormattedText("M", CultureInfo.InvariantCulture, FlowDirection.LeftToRight, typeface, Math.Max(3.0, FontSize), Brushes.White, dpi);
         _charW = Math.Max(1.5, ft.WidthIncludingTrailingWhitespace);
-        _charH = Math.Max(3.0, ft.Height * 0.90);
+        _charH = Math.Max(3.0, Math.Round(ft.Height * 0.90));
     }
 
     private void RebuildCache()
@@ -136,9 +136,40 @@ public sealed class AsciiDocumentViewer : FrameworkElement
             }
             else
             {
+                if (doc.HasCellBackdrop)
+                {
+                    var backdropGroup = new DrawingGroup();
+                    RenderOptions.SetEdgeMode(backdropGroup, EdgeMode.Aliased);
+                    using (var bdc = backdropGroup.Open())
+                    {
+                        for (int y = 0; y < doc.Height; y++)
+                        {
+                            double y0 = Math.Round(y * _charH);
+                            double y1 = Math.Round((y + 1) * _charH);
+                            double h = Math.Max(1.0, y1 - y0);
+
+                            int x = 0;
+                            while (x < doc.Width)
+                            {
+                                uint qColor = QuantizeColor(doc.Cells[y, x].ForegroundArgb);
+                                uint rawColor = doc.Cells[y, x].ForegroundArgb;
+                                int startX = x;
+                                while (x < doc.Width && QuantizeColor(doc.Cells[y, x].ForegroundArgb) == qColor)
+                                    x++;
+
+                                double x0 = Math.Round(startX * _charW);
+                                double x1 = Math.Round(x * _charW);
+                                bdc.DrawRectangle(GetTintBrush(rawColor, alpha: 42), null,
+                                    new Rect(x0, y0, Math.Max(1.0, x1 - x0), h));
+                            }
+                        }
+                    }
+                    dc.DrawDrawing(backdropGroup);
+                }
+
                 for (int y = 0; y < doc.Height; y++)
                 {
-                    double py = y * _charH;
+                    double py = Math.Round(y * _charH);
                     int x = 0;
                     while (x < doc.Width)
                     {
@@ -153,11 +184,6 @@ public sealed class AsciiDocumentViewer : FrameworkElement
                             chars.Add(ch == '\0' ? ' ' : ch);
                             x++;
                         }
-
-                        int len = x - startX;
-                        // Subtle proportional cell backdrop preserves stock photo brightness & vibrancy
-                        dc.DrawRectangle(GetTintBrush(rawColor, alpha: 52), null,
-                            new Rect(startX * _charW, py, len * _charW + 0.5, _charH + 0.5));
 
                         string span = new string(chars.ToArray());
                         if (string.IsNullOrWhiteSpace(span))
@@ -188,10 +214,11 @@ public sealed class AsciiDocumentViewer : FrameworkElement
         if (_brushCache.TryGetValue(argb, out var brush))
             return brush;
 
-        byte r = (byte)Math.Min(255, (int)Math.Round(((argb >> 16) & 0xFF) * 1.15 + 10));
-        byte g = (byte)Math.Min(255, (int)Math.Round(((argb >> 8) & 0xFF) * 1.15 + 10));
-        byte b = (byte)Math.Min(255, (int)Math.Round((argb & 0xFF) * 1.15 + 10));
-        var c = Color.FromArgb((byte)((argb >> 24) & 0xFF), r, g, b);
+        var c = Color.FromArgb(
+            (byte)((argb >> 24) & 0xFF),
+            (byte)((argb >> 16) & 0xFF),
+            (byte)((argb >> 8) & 0xFF),
+            (byte)(argb & 0xFF));
         brush = new SolidColorBrush(c);
         brush.Freeze();
         _brushCache[argb] = brush;

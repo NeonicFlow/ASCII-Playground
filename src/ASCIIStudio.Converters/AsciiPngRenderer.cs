@@ -8,7 +8,7 @@ using ASCIIStudio.Core.Models;
 namespace ASCIIStudio.Converters;
 
 /// <summary>
-/// Renders an AsciiDocument into a crisp, high-contrast PNG image using WPF RenderTargetBitmap without edge clipping.
+/// Renders an AsciiDocument into a crisp PNG image without color shifts, cell overlaps, or edge clipping.
 /// </summary>
 public sealed class AsciiPngRenderer
 {
@@ -53,10 +53,11 @@ public sealed class AsciiPngRenderer
         int? exactPixelHeight = null,
         bool stretchToFill = false)
     {
+        bool isArtGrid = document.IsColored && !document.HasCellBackdrop;
         var typeface = new Typeface(
-            new FontFamily(fontFamilyName),
+            new FontFamily(isArtGrid ? "Consolas, Cascadia Mono" : fontFamilyName),
             FontStyles.Normal,
-            FontWeights.Bold,
+            isArtGrid ? FontWeights.Normal : FontWeights.Bold,
             FontStretches.Normal);
 
         var sample = new FormattedText(
@@ -68,23 +69,37 @@ public sealed class AsciiPngRenderer
             Brushes.White,
             1.0);
 
-        // Measure a full-width row to include cumulative kerning and right-side glyph overhangs
-        var fullRowSample = new FormattedText(
-            new string('W', Math.Max(1, document.Width)),
-            CultureInfo.InvariantCulture,
-            FlowDirection.LeftToRight,
-            typeface,
-            fontSize,
-            Brushes.White,
-            1.0);
+        double charW;
+        double charH;
+        double naturalW;
+        double naturalH;
 
-        double charW = Math.Max(1.0, fullRowSample.WidthIncludingTrailingWhitespace / Math.Max(1, document.Width));
-        double charH = Math.Max(1.0, sample.Height * 0.90);
+        if (isArtGrid)
+        {
+            // Match editor grid cell proportions with extra room so wide Unicode symbols never clip or collide
+            charW = Math.Max(sample.WidthIncludingTrailingWhitespace, fontSize * 0.78);
+            charH = Math.Max(sample.Height, fontSize * 1.35);
+            naturalW = (document.Width * charW) + Math.Max(12.0, charW);
+            naturalH = (document.Height * charH) + 8.0;
+        }
+        else
+        {
+            var fullRowSample = new FormattedText(
+                new string('W', Math.Max(1, document.Width)),
+                CultureInfo.InvariantCulture,
+                FlowDirection.LeftToRight,
+                typeface,
+                fontSize,
+                Brushes.White,
+                1.0);
 
-        double naturalW = Math.Max(fullRowSample.WidthIncludingTrailingWhitespace + 8.0, (document.Width * charW) + 8.0);
-        double naturalH = (document.Height * charH) + 6.0;
+            charW = Math.Max(1.0, fullRowSample.WidthIncludingTrailingWhitespace / Math.Max(1, document.Width));
+            charH = Math.Max(1.0, Math.Round(sample.Height * 0.90));
+            naturalW = Math.Max(fullRowSample.WidthIncludingTrailingWhitespace + 8.0, (document.Width * charW) + 8.0);
+            naturalH = (document.Height * charH) + 6.0;
+        }
 
-        int padding = exactPixelWidth.HasValue ? 0 : 16;
+        int padding = exactPixelWidth.HasValue ? 0 : 20;
         int imgW = exactPixelWidth ?? Math.Max(1, (int)Math.Ceiling(naturalW + (padding * 2)));
         int imgH = exactPixelHeight ?? Math.Max(1, (int)Math.Ceiling(naturalH + (padding * 2)));
 
@@ -116,71 +131,18 @@ public sealed class AsciiPngRenderer
             }
 
             var brushCache = new Dictionary<uint, SolidColorBrush>();
-            var tintCache = new Dictionary<uint, SolidColorBrush>();
 
-            for (int y = 0; y < document.Height; y++)
+            if (!document.IsColored)
             {
-                double py = offsetY + (y * charH);
-                if (!document.IsColored)
-                {
-                    var rowChars = new char[document.Width];
-                    uint fg = document.Cells[y, 0].ForegroundArgb;
-                    for (int x = 0; x < document.Width; x++)
-                    {
-                        char ch = document.Cells[y, x].Character;
-                        rowChars[x] = ch == '\0' ? ' ' : ch;
-                    }
-
-                    var brush = GetBrush(brushCache, fg, liftBrightness: false);
-                    var ft = new FormattedText(
-                        new string(rowChars),
-                        CultureInfo.InvariantCulture,
-                        FlowDirection.LeftToRight,
-                        typeface,
-                        fontSize,
-                        brush,
-                        1.0);
-                    dc.DrawText(ft, new Point(offsetX, py));
-                }
-                else
-                {
-                    int x = 0;
-                    while (x < document.Width)
-                    {
-                        int startX = x;
-                        uint fg = document.Cells[y, x].ForegroundArgb;
-                        while (x < document.Width && document.Cells[y, x].ForegroundArgb == fg)
-                            x++;
-
-                        int len = x - startX;
-                        var span = new char[len];
-                        bool hasVisible = false;
-                        for (int k = 0; k < len; k++)
-                        {
-                            char ch = document.Cells[y, startX + k].Character;
-                            if (ch != '\0' && ch != ' ')
-                                hasVisible = true;
-                            span[k] = ch == '\0' ? ' ' : ch;
-                        }
-
-                        var cellBg = GetTintBrush(tintCache, fg, alpha: 48);
-                        dc.DrawRectangle(cellBg, null, new Rect(offsetX + (startX * charW), py, len * charW + 0.5, charH + 0.5));
-
-                        if (!hasVisible)
-                            continue;
-
-                        var brush = GetBrush(brushCache, fg, liftBrightness: true);
-                        var ft = new FormattedText(
-                            new string(span),
-                            CultureInfo.InvariantCulture,
-                            FlowDirection.LeftToRight,
-                            typeface,
-                            fontSize,
-                            brush,
-                            1.0);
-                        dc.DrawText(ft, new Point(offsetX + (startX * charW), py));
-                    }
-                }
+                RenderMonochromeDocument(dc, document, typeface, fontSize, charH, offsetX, offsetY, brushCache);
+            }
+            else if (isArtGrid)
+            {
+                RenderArtPerCell(dc, document, typeface, fontSize, charW, charH, offsetX, offsetY, brushCache);
+            }
+            else
+            {
+                RenderColoredImageDocument(dc, document, typeface, fontSize, charW, charH, offsetX, offsetY, brushCache);
             }
 
             if (exactPixelWidth.HasValue && exactPixelHeight.HasValue)
@@ -196,24 +158,184 @@ public sealed class AsciiPngRenderer
         return rtb;
     }
 
-    private static SolidColorBrush GetBrush(Dictionary<uint, SolidColorBrush> cache, uint argb, bool liftBrightness)
+    private static void RenderMonochromeDocument(
+        DrawingContext dc,
+        AsciiDocument document,
+        Typeface typeface,
+        double fontSize,
+        double charH,
+        double offsetX,
+        double offsetY,
+        Dictionary<uint, SolidColorBrush> brushCache)
+    {
+        uint fg = document.Cells[0, 0].ForegroundArgb;
+        var brush = GetBrush(brushCache, fg);
+
+        for (int y = 0; y < document.Height; y++)
+        {
+            var rowChars = new char[document.Width];
+            bool hasVisible = false;
+            for (int x = 0; x < document.Width; x++)
+            {
+                char ch = document.Cells[y, x].Character;
+                if (ch != '\0' && ch != ' ')
+                    hasVisible = true;
+                rowChars[x] = ch == '\0' ? ' ' : ch;
+            }
+
+            if (!hasVisible)
+                continue;
+
+            var ft = new FormattedText(
+                new string(rowChars),
+                CultureInfo.InvariantCulture,
+                FlowDirection.LeftToRight,
+                typeface,
+                fontSize,
+                brush,
+                1.0);
+            dc.DrawText(ft, new Point(offsetX, offsetY + (y * charH)));
+        }
+    }
+
+    private static void RenderArtPerCell(
+        DrawingContext dc,
+        AsciiDocument document,
+        Typeface typeface,
+        double fontSize,
+        double charW,
+        double charH,
+        double offsetX,
+        double offsetY,
+        Dictionary<uint, SolidColorBrush> brushCache)
+    {
+        var glyphCache = new Dictionary<(char, uint), FormattedText>();
+
+        for (int y = 0; y < document.Height; y++)
+        {
+            double py = offsetY + (y * charH);
+            for (int x = 0; x < document.Width; x++)
+            {
+                var cell = document.Cells[y, x];
+                if (cell.Character == '\0' || cell.Character == ' ')
+                    continue;
+
+                if (!glyphCache.TryGetValue((cell.Character, cell.ForegroundArgb), out var ft))
+                {
+                    var brush = GetBrush(brushCache, cell.ForegroundArgb);
+                    ft = new FormattedText(
+                        cell.Character.ToString(),
+                        CultureInfo.InvariantCulture,
+                        FlowDirection.LeftToRight,
+                        typeface,
+                        fontSize,
+                        brush,
+                        1.0);
+                    glyphCache[(cell.Character, cell.ForegroundArgb)] = ft;
+                }
+
+                dc.DrawText(ft, new Point(offsetX + (x * charW), py));
+            }
+        }
+    }
+
+    private static void RenderColoredImageDocument(
+        DrawingContext dc,
+        AsciiDocument document,
+        Typeface typeface,
+        double fontSize,
+        double charW,
+        double charH,
+        double offsetX,
+        double offsetY,
+        Dictionary<uint, SolidColorBrush> brushCache)
+    {
+        if (document.HasCellBackdrop)
+        {
+            // Render backdrop in a separate aliased DrawingGroup with snapped integer bounds to eliminate row seams and moire
+            var tintCache = new Dictionary<uint, SolidColorBrush>();
+            var backdropGroup = new DrawingGroup();
+            RenderOptions.SetEdgeMode(backdropGroup, EdgeMode.Aliased);
+
+            using (var bdc = backdropGroup.Open())
+            {
+                for (int y = 0; y < document.Height; y++)
+                {
+                    double y0 = Math.Round(offsetY + (y * charH));
+                    double y1 = Math.Round(offsetY + ((y + 1) * charH));
+                    double h = Math.Max(1.0, y1 - y0);
+
+                    int x = 0;
+                    while (x < document.Width)
+                    {
+                        int startX = x;
+                        uint fg = document.Cells[y, x].ForegroundArgb;
+                        while (x < document.Width && document.Cells[y, x].ForegroundArgb == fg)
+                            x++;
+
+                        double x0 = Math.Round(offsetX + (startX * charW));
+                        double x1 = Math.Round(offsetX + (x * charW));
+                        double w = Math.Max(1.0, x1 - x0);
+
+                        var cellBg = GetTintBrush(tintCache, fg, alpha: 42);
+                        bdc.DrawRectangle(cellBg, null, new Rect(x0, y0, w, h));
+                    }
+                }
+            }
+
+            dc.DrawDrawing(backdropGroup);
+        }
+
+        for (int y = 0; y < document.Height; y++)
+        {
+            double py = Math.Round(offsetY + (y * charH));
+            int x = 0;
+            while (x < document.Width)
+            {
+                int startX = x;
+                uint fg = document.Cells[y, x].ForegroundArgb;
+                while (x < document.Width && document.Cells[y, x].ForegroundArgb == fg)
+                    x++;
+
+                int len = x - startX;
+                var span = new char[len];
+                bool hasVisible = false;
+                for (int k = 0; k < len; k++)
+                {
+                    char ch = document.Cells[y, startX + k].Character;
+                    if (ch != '\0' && ch != ' ')
+                        hasVisible = true;
+                    span[k] = ch == '\0' ? ' ' : ch;
+                }
+
+                if (!hasVisible)
+                    continue;
+
+                var brush = GetBrush(brushCache, fg);
+                var ft = new FormattedText(
+                    new string(span),
+                    CultureInfo.InvariantCulture,
+                    FlowDirection.LeftToRight,
+                    typeface,
+                    fontSize,
+                    brush,
+                    1.0);
+                dc.DrawText(ft, new Point(offsetX + (startX * charW), py));
+            }
+        }
+    }
+
+    private static SolidColorBrush GetBrush(Dictionary<uint, SolidColorBrush> cache, uint argb)
     {
         if (cache.TryGetValue(argb, out var brush))
             return brush;
 
-        byte a = (byte)((argb >> 24) & 0xFF);
-        byte r = (byte)((argb >> 16) & 0xFF);
-        byte g = (byte)((argb >> 8) & 0xFF);
-        byte b = (byte)(argb & 0xFF);
-
-        if (liftBrightness)
-        {
-            r = (byte)Math.Min(255, (int)Math.Round(r * 1.18 + 12));
-            g = (byte)Math.Min(255, (int)Math.Round(g * 1.18 + 12));
-            b = (byte)Math.Min(255, (int)Math.Round(b * 1.18 + 12));
-        }
-
-        brush = new SolidColorBrush(Color.FromArgb(a, r, g, b));
+        var color = Color.FromArgb(
+            (byte)((argb >> 24) & 0xFF),
+            (byte)((argb >> 16) & 0xFF),
+            (byte)((argb >> 8) & 0xFF),
+            (byte)(argb & 0xFF));
+        brush = new SolidColorBrush(color);
         brush.Freeze();
         cache[argb] = brush;
         return brush;

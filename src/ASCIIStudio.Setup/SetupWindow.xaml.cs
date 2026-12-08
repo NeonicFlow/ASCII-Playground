@@ -22,7 +22,7 @@ namespace ASCIIStudio.Setup
                 "  /_\\ / __|/ __|_ _|_ _| | _ \\ |    /_\\ \\ / / __| _ \\/ _ \\| | | | \\| |   \\\n" +
                 " / _ \\\\__ \\ (__ | | | |  |  _/ |__ / _ \\ V / (_ |   / (_) | |_| | .` | |) |\n" +
                 "/_/ \\_\\___/\\___|___|___| |_| |____/_/ \\_\\_| \\___|_|_\\\\___/ \\___/|_|\\_|___/\n" +
-                "  ASCII Playground v1.0.0 // Windows x64 Installer";
+                "  ASCII Playground v1.1.0 // Windows x64 Installer";
 
             PathBox.Text = string.IsNullOrWhiteSpace(initialDir)
                 ? InstallOptions.DefaultInstallDirectory

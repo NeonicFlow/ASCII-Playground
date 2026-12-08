@@ -18,7 +18,7 @@ public sealed partial class AboutViewModel : ObservableObject
 /_/  |_/____/\____/___/___/  /_/   /_____/_/  |_/_/\____/_/ |_|\____/\____/_/ |_/\____/
 """;
 
-    public string Version => "ASCII Playground v1.0.0";
+    public string Version => "ASCII Playground v1.1.0";
     public string Author => "neonicflow";
     public string Website => "neonicflow.ru";
     public string BoostyLabel => "boosty.to/neonicflow";

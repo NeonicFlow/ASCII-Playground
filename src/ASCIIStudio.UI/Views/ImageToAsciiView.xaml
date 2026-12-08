@@ -36,19 +36,13 @@
                         <TextBlock Text=" px" FontWeight="Bold"/>
                     </StackPanel>
                     <Slider Minimum="2" Maximum="40" Value="{Binding PixelsPerChar}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,6"/>
-                    <UniformGrid Columns="5" Margin="0,0,0,8">
+                    <UniformGrid Columns="5" Margin="0,0,0,10">
                         <Button Content="4px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="4" Margin="0,0,2,0" Padding="2,2" FontSize="11"/>
                         <Button Content="8px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="8" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
                         <Button Content="12px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="12" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
                         <Button Content="16px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="16" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
                         <Button Content="24px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="24" Margin="2,0,0,0" Padding="2,2" FontSize="11"/>
                     </UniformGrid>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                        <TextBlock Text="{Binding Loc[DetailLabel]}" Margin="0,0,6,0"/>
-                        <TextBlock Text="{Binding WidthChars}" FontWeight="Bold"/>
-                    </StackPanel>
-                    <Slider Minimum="12" Maximum="480" Value="{Binding WidthChars}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,10"/>
 
                     <TextBlock Text="{Binding Loc[RampPreset]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
                     <ComboBox ItemsSource="{Binding PresetNames}" SelectedItem="{Binding SelectedPreset}" Margin="0,4,0,6"/>

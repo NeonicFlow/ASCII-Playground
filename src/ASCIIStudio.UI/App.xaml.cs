@@ -29,7 +29,6 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _serviceProvider?.GetService<AnimatedWallpaperService>()?.Dispose();
         (_serviceProvider?.GetService<IThemeManager>() as IDisposable)?.Dispose();
         _serviceProvider?.Dispose();
         base.OnExit(e);
@@ -53,7 +52,6 @@ public partial class App : Application
         services.AddSingleton<IFileDialogService, WpfFileDialogService>();
         services.AddSingleton<IAsciiDialogService, AsciiDialogService>();
         services.AddSingleton<ExportHelperService>();
-        services.AddSingleton<AnimatedWallpaperService>();
 
         // ViewModels
         services.AddSingleton<ImageToAsciiViewModel>();

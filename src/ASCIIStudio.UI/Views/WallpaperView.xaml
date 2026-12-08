@@ -17,9 +17,6 @@
         <controls:AsciiBox Grid.Column="0" Title="{Binding Loc[M2Title]}">
             <ScrollViewer VerticalScrollBarVisibility="Auto">
                 <StackPanel Margin="4">
-                    <TextBlock Text="{Binding Loc[SourceType]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
-                    <ComboBox ItemsSource="{Binding SourceTypes}" SelectedItem="{Binding SourceType}" Margin="0,4,0,8"/>
-
                     <UniformGrid Columns="2" Margin="0,0,0,4">
                         <Button Content="{Binding Loc[BrowseMedia]}" Command="{Binding BrowseMediaCommand}" Margin="0,0,3,0"/>
                         <Button Content="{Binding Loc[ClearMedia]}" Command="{Binding ClearMediaCommand}" Margin="3,0,0,0"/>
@@ -34,25 +31,13 @@
                         <TextBlock Text=" px" FontWeight="Bold"/>
                     </StackPanel>
                     <Slider Minimum="3" Maximum="40" Value="{Binding PixelsPerChar}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,6"/>
-                    <UniformGrid Columns="5" Margin="0,0,0,8">
+                    <UniformGrid Columns="5" Margin="0,0,0,10">
                         <Button Content="4px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="4" Margin="0,0,2,0" Padding="2,2" FontSize="11"/>
                         <Button Content="8px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="8" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
                         <Button Content="12px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="12" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
                         <Button Content="16px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="16" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
                         <Button Content="24px" Command="{Binding SetPixelBlockPresetCommand}" CommandParameter="24" Margin="2,0,0,0" Padding="2,2" FontSize="11"/>
                     </UniformGrid>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                        <TextBlock Text="{Binding Loc[DetailLabel]}" Margin="0,0,6,0"/>
-                        <TextBlock Text="{Binding DetailWidthChars}" FontWeight="Bold"/>
-                    </StackPanel>
-                    <Slider Minimum="20" Maximum="480" Value="{Binding DetailWidthChars}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,8"/>
-
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
-                        <TextBlock Text="{Binding Loc[MediaFps]}" Margin="0,0,6,0"/>
-                        <TextBlock Text="{Binding LiveFps}" FontWeight="Bold"/>
-                    </StackPanel>
-                    <Slider Minimum="1" Maximum="60" Value="{Binding LiveFps}" TickFrequency="1" IsSnapToTickEnabled="True" Margin="0,0,0,8"/>
 
                     <TextBlock Text="{Binding Loc[RampPreset]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
                     <ComboBox ItemsSource="{Binding PresetNames}" SelectedItem="{Binding SelectedPreset}" Margin="0,4,0,6"/>
@@ -63,7 +48,6 @@
                     <ComboBox ItemsSource="{Binding ColorFilters}" SelectedItem="{Binding ColorFilter}" Margin="0,4,0,8"/>
 
                     <CheckBox Content="{Binding Loc[StretchToFill]}" IsChecked="{Binding StretchToFill}" Margin="0,0,0,6"/>
-                    <CheckBox Content="{Binding Loc[EnableVideoAudio]}" IsChecked="{Binding EnableVideoAudio}" Margin="0,0,0,6"/>
                     <CheckBox Content="{Binding Loc[ColoredAscii]}" IsChecked="{Binding ColoredImage}" Margin="0,0,0,8"/>
 
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
@@ -98,15 +82,13 @@
 
                     <TextBlock Text="─────────────────────────────" Foreground="{DynamicResource BorderBrush}" Margin="0,0,0,8"/>
                     <Button Content="{Binding Loc[SavePngOnly]}" Command="{Binding SavePngOnlyCommand}" Margin="0,0,0,6"/>
-                    <Button Content="{Binding Loc[SetWallpaper]}" Command="{Binding ApplyToDesktopCommand}" BorderBrush="{DynamicResource AccentBrush}" Margin="0,0,0,6"/>
-                    <Button Content="{Binding Loc[StopLiveWallpaper]}" Command="{Binding StopLiveWallpaperCommand}" IsEnabled="{Binding IsLiveRunning}"/>
+                    <Button Content="{Binding Loc[SetWallpaper]}" Command="{Binding ApplyToDesktopCommand}" BorderBrush="{DynamicResource AccentBrush}"/>
                 </StackPanel>
             </ScrollViewer>
         </controls:AsciiBox>
 
         <controls:AsciiBox Grid.Column="2" Title="{Binding GridSummary}" UseDoubleBorder="True">
             <Grid Background="{DynamicResource InputBgBrush}">
-                <!-- Normal unstretched centered placeholder when no photo/GIF preview is active -->
                 <TextBlock Text="{Binding PlaceholderText}"
                            Foreground="{DynamicResource TextMutedBrush}"
                            FontSize="14"

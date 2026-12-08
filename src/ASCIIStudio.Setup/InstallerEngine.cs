@@ -20,7 +20,7 @@ namespace ASCIIStudio.Setup
     internal static class InstallerEngine
     {
         private const string AppName = "ASCII Playground";
-        private const string AppVersion = "1.0.0";
+        private const string AppVersion = "1.1.0";
         private const string Publisher = "neonicflow";
         private const string MainExeName = "ASCIIPlayground.exe";
         private const string UninstallExeName = "Uninstall.exe";

@@ -10,10 +10,9 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace ASCIIStudio.UI.ViewModels;
 
-public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandler, IDisposable
+public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandler
 {
     private readonly WallpaperService _wallpaperService;
-    private readonly AnimatedWallpaperService _animatedService;
     private readonly IFileDialogService _fileDialogs;
     private readonly IAsciiDialogService _dialogs;
 
@@ -24,13 +23,11 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
 
     public LocalizationService Loc => LocalizationService.Instance;
 
-    [ObservableProperty] private WallpaperSourceType _sourceType = WallpaperSourceType.Photo;
     [ObservableProperty] private string _mediaPath = string.Empty;
     [ObservableProperty] private string _selectedPreset = "Standard (10)";
     [ObservableProperty] private string _ramp = " .:-=+*#%@";
     [ObservableProperty] private int _pixelsPerChar = 8;
     [ObservableProperty] private int _detailWidthChars = 240;
-    [ObservableProperty] private int _liveFps = 30;
     [ObservableProperty] private double _gamma = 1.0;
     [ObservableProperty] private double _gammaDisplay = 1.0;
     [ObservableProperty] private double _brightness;
@@ -39,14 +36,11 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
     [ObservableProperty] private AsciiColorFilter _colorFilter = AsciiColorFilter.Original;
     [ObservableProperty] private bool _coloredImage = true;
     [ObservableProperty] private bool _stretchToFill = true;
-    [ObservableProperty] private bool _enableVideoAudio;
     [ObservableProperty] private double _previewZoom = 1.0;
-    [ObservableProperty] private bool _isLiveRunning;
     [ObservableProperty] private AsciiDocument? _previewDocument;
-    [ObservableProperty] private string _gridSummary = "Photo / GIF / Video";
+    [ObservableProperty] private string _gridSummary = "Photo";
     [ObservableProperty] private string _placeholderText = string.Empty;
 
-    public IEnumerable<WallpaperSourceType> SourceTypes => Enum.GetValues<WallpaperSourceType>();
     public IEnumerable<string> PresetNames => ImageToAsciiConverter.RampPresets.Keys;
     public IEnumerable<AsciiColorFilter> ColorFilters => Enum.GetValues<AsciiColorFilter>();
 
@@ -55,19 +49,17 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
 
     public WallpaperViewModel(
         WallpaperService wallpaperService,
-        AnimatedWallpaperService animatedService,
         IFileDialogService fileDialogs,
         IAsciiDialogService dialogs)
     {
         _wallpaperService = wallpaperService;
-        _animatedService = animatedService;
         _fileDialogs = fileDialogs;
         _dialogs = dialogs;
 
-        _animatedService.StateChanged += running => IsLiveRunning = running;
-        _animatedService.MediaFailedReset += () => System.Windows.Application.Current?.Dispatcher.InvokeAsync(ClearMedia);
         PreviewDocument = null;
         PlaceholderText = Loc["WallpaperEmptyHint"];
+        var (scrW, scrH) = GetPhysicalScreenSize();
+        GridSummary = $"{scrW}x{scrH} px";
     }
 
     partial void OnSelectedPresetChanged(string value)
@@ -85,8 +77,6 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
         _syncingDetail = false;
         SchedulePreview();
     }
-
-    partial void OnSourceTypeChanged(WallpaperSourceType value) => SchedulePreview();
 
     partial void OnDetailWidthCharsChanged(int value)
     {
@@ -137,21 +127,13 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
     private void BrowseMedia()
     {
         string? path = _fileDialogs.OpenFile(
-            "Select Photo, GIF or Video",
-            "Media (*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.mp4;*.wmv;*.avi;*.mov;*.mkv)|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.mp4;*.wmv;*.avi;*.mov;*.mkv|Images (*.png;*.jpg;*.bmp)|*.png;*.jpg;*.bmp|Animated GIF (*.gif)|*.gif|Video (*.mp4;*.wmv;*.avi;*.mov;*.mkv)|*.mp4;*.wmv;*.avi;*.mov;*.mkv");
+            "Select Photo",
+            "Images (*.png;*.jpg;*.jpeg;*.bmp)|*.png;*.jpg;*.jpeg;*.bmp|All files (*.*)|*.*");
         if (string.IsNullOrEmpty(path)) return;
 
         MediaPath = path;
         PreviewZoom = 1.0;
-        string ext = Path.GetExtension(path).ToLowerInvariant();
-        SourceType = ext switch
-        {
-            ".gif" => WallpaperSourceType.AnimatedGif,
-            ".mp4" or ".wmv" or ".avi" or ".mov" or ".mkv" or ".webm" => WallpaperSourceType.Video,
-            _ => WallpaperSourceType.Photo
-        };
-
-        ProbeSourceDimensions(path, SourceType);
+        ProbeSourceDimensions(path);
         OnPixelsPerCharChanged(PixelsPerChar);
     }
 
@@ -159,7 +141,6 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
     private void ClearMedia()
     {
         _previewCts?.Cancel();
-        _animatedService.Stop();
         MediaPath = string.Empty;
         _sourcePixelWidth = 0;
         _sourcePixelHeight = 0;
@@ -173,7 +154,7 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
     [RelayCommand]
     private void SavePngOnly()
     {
-        if (SourceType != WallpaperSourceType.Photo || string.IsNullOrWhiteSpace(MediaPath))
+        if (string.IsNullOrWhiteSpace(MediaPath) || !File.Exists(MediaPath))
         {
             _dialogs.ShowInfo("Wallpaper", "Select a Photo first.");
             return;
@@ -198,27 +179,13 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
     {
         if (string.IsNullOrWhiteSpace(MediaPath) || !File.Exists(MediaPath))
         {
-            _dialogs.ShowInfo("Wallpaper", "Please choose a Photo, GIF or Video file first.");
+            _dialogs.ShowInfo("Wallpaper", "Please choose a Photo file first.");
             return;
         }
 
         try
         {
-            var opts = BuildOptions();
-            if (opts.SourceType == WallpaperSourceType.AnimatedGif)
-            {
-                _animatedService.StartGifWallpaper(MediaPath, opts, LiveFps);
-                return;
-            }
-
-            if (opts.SourceType == WallpaperSourceType.Video)
-            {
-                _animatedService.StartVideoWallpaper(MediaPath, opts, LiveFps);
-                return;
-            }
-
-            _animatedService.Stop();
-            string saved = _wallpaperService.ApplyWallpaper(opts);
+            string saved = _wallpaperService.ApplyWallpaper(BuildOptions());
             _dialogs.ShowInfo("Wallpaper Applied", saved);
         }
         catch
@@ -227,12 +194,8 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
         }
     }
 
-    [RelayCommand]
-    private void StopLiveWallpaper() => _animatedService.Stop();
-
     public void OnOpen() => BrowseMedia();
     public void OnSave() => SavePngOnly();
-    public void Dispose() => _animatedService.Dispose();
 
     private void SchedulePreview()
     {
@@ -242,16 +205,6 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
             PreviewDocument = null;
             PlaceholderText = Loc["WallpaperEmptyHint"];
             GridSummary = $"{scrW}x{scrH} px | 1 char = {PixelsPerChar} px -> {DetailWidthChars} cols";
-            return;
-        }
-
-        // For Video files, display normal unstretched text instead of stretched Viewbox text
-        if (SourceType == WallpaperSourceType.Video)
-        {
-            _previewCts?.Cancel();
-            PreviewDocument = null;
-            PlaceholderText = $"{Path.GetFileName(MediaPath)} — {Loc["SetWallpaper"]}";
-            GridSummary = $"{Path.GetFileName(MediaPath)} | {DetailWidthChars} cols @ {LiveFps} FPS";
             return;
         }
 
@@ -268,30 +221,8 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
                 await Task.Delay(55, token).ConfigureAwait(false);
                 if (token.IsCancellationRequested) return;
 
-                AsciiDocument doc;
-                string summary;
-
-                if (opts.SourceType == WallpaperSourceType.AnimatedGif)
-                {
-                    doc = _animatedService.LoadFirstFramePreview(
-                        filePath,
-                        new ImageAsciiOptions(
-                            WidthChars: Math.Clamp(opts.DetailWidthChars, 20, 320),
-                            Ramp: opts.Ramp,
-                            Colored: opts.ColoredImage,
-                            Gamma: opts.Gamma,
-                            Brightness: opts.Brightness,
-                            Contrast: opts.Contrast,
-                            Saturation: opts.Saturation,
-                            ColorFilter: opts.ColorFilter,
-                            DefaultForegroundArgb: 0xFFFFFFFFu));
-                    summary = $"{Path.GetFileName(filePath)} | 1 char={PixelsPerChar}px -> {doc.Width}x{doc.Height} @ {LiveFps} FPS";
-                }
-                else
-                {
-                    doc = _wallpaperService.GeneratePhotoDocument(opts);
-                    summary = $"{Path.GetFileName(filePath)} ({_sourcePixelWidth}x{_sourcePixelHeight}) | 1 char={PixelsPerChar}px -> {doc.Width}x{doc.Height}";
-                }
+                var doc = _wallpaperService.GeneratePhotoDocument(opts);
+                string summary = $"{Path.GetFileName(filePath)} ({_sourcePixelWidth}x{_sourcePixelHeight}) | 1 char={PixelsPerChar}px -> {doc.Width}x{doc.Height}";
 
                 if (token.IsCancellationRequested) return;
                 await System.Windows.Application.Current.Dispatcher.InvokeAsync(() =>
@@ -306,25 +237,21 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
             }
             catch
             {
-                // Silently reset on unsupported codec or bad stream
                 await System.Windows.Application.Current.Dispatcher.InvokeAsync(ClearMedia);
             }
         }, token);
     }
 
-    private void ProbeSourceDimensions(string path, WallpaperSourceType type)
+    private void ProbeSourceDimensions(string path)
     {
         try
         {
-            if (type == WallpaperSourceType.Photo || type == WallpaperSourceType.AnimatedGif)
+            var decoder = BitmapDecoder.Create(new Uri(Path.GetFullPath(path)), BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+            if (decoder.Frames.Count > 0)
             {
-                var decoder = BitmapDecoder.Create(new Uri(Path.GetFullPath(path)), BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-                if (decoder.Frames.Count > 0)
-                {
-                    _sourcePixelWidth = decoder.Frames[0].PixelWidth;
-                    _sourcePixelHeight = decoder.Frames[0].PixelHeight;
-                    return;
-                }
+                _sourcePixelWidth = decoder.Frames[0].PixelWidth;
+                _sourcePixelHeight = decoder.Frames[0].PixelHeight;
+                return;
             }
         }
         catch
@@ -348,7 +275,6 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
         return new WallpaperOptions(
             PixelWidth: w,
             PixelHeight: h,
-            SourceType: SourceType,
             Ramp: Ramp,
             MediaPath: MediaPath,
             DetailWidthChars: DetailWidthChars,
@@ -359,7 +285,6 @@ public sealed partial class WallpaperViewModel : ObservableObject, IHotkeyHandle
             Saturation: Saturation,
             ColorFilter: ColorFilter,
             StretchToFill: StretchToFill,
-            EnableVideoAudio: EnableVideoAudio,
             ForegroundColor: Color.FromRgb(0xFF, 0xFF, 0xFF),
             BackgroundColor: Color.FromRgb(0x00, 0x00, 0x00),
             ColoredImage: ColoredImage);

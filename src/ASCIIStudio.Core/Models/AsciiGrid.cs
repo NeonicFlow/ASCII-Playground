@@ -26,6 +26,7 @@ public sealed class AsciiDocument
     public int Width { get; }
     public int Height { get; }
     public bool IsColored { get; set; }
+    public bool HasCellBackdrop { get; set; }
     public AsciiCell[,] Cells { get; }
 
     public AsciiDocument(int width, int height, bool isColored = false, uint defaultForeground = 0xFFD8DEE9)

@@ -32,7 +32,7 @@ public sealed class ExportHelperService
         _themeManager = themeManager;
     }
 
-    public void ExportDocument(AsciiDocument? doc, string defaultBaseName)
+    public void ExportDocument(AsciiDocument? doc, string defaultBaseName, Color? overrideBackground = null)
     {
         if (doc == null)
         {
@@ -48,10 +48,10 @@ public sealed class ExportHelperService
         if (string.IsNullOrEmpty(path))
             return;
 
-        ExportToPath(doc, path);
+        ExportToPath(doc, path, overrideBackground);
     }
 
-    public void ExportSpecificFormat(AsciiDocument? doc, string defaultBaseName, string extension)
+    public void ExportSpecificFormat(AsciiDocument? doc, string defaultBaseName, string extension, Color? overrideBackground = null)
     {
         if (doc == null)
         {
@@ -68,7 +68,7 @@ public sealed class ExportHelperService
 
         string? path = _fileDialogs.SaveFile($"Export {extension.ToUpperInvariant()}", filter, $"{defaultBaseName}{extension}");
         if (!string.IsNullOrEmpty(path))
-            ExportToPath(doc, path);
+            ExportToPath(doc, path, overrideBackground);
     }
 
     public void ExportPlainText(string text, string defaultBaseName)
@@ -107,15 +107,15 @@ public sealed class ExportHelperService
         }
     }
 
-    private void ExportToPath(AsciiDocument doc, string path)
+    private void ExportToPath(AsciiDocument doc, string path, Color? overrideBackground = null)
     {
         try
         {
             string ext = Path.GetExtension(path).ToLowerInvariant();
             bool isDark = _themeManager.EffectiveTheme == AppTheme.Dark;
-            string bgHex = isDark ? "#0D1117" : "#F8FAFC";
-            string fgHex = isDark ? "#E6EDF3" : "#1F2328";
-            Color pngBg = isDark ? Color.FromRgb(0x0D, 0x11, 0x17) : Color.FromRgb(0xF8, 0xFA, 0xFC);
+            Color pngBg = overrideBackground ?? (isDark ? Color.FromRgb(0x00, 0x00, 0x00) : Color.FromRgb(0xFF, 0xFF, 0xFF));
+            string bgHex = $"#{pngBg.R:X2}{pngBg.G:X2}{pngBg.B:X2}";
+            string fgHex = isDark ? "#FFFFFF" : "#000000";
 
             switch (ext)
             {

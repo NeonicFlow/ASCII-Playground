@@ -95,7 +95,10 @@ public sealed class ImageToAsciiConverter
         double saturation = Math.Clamp(options.Saturation, 0.0, 2.5);
         bool useColor = options.Colored || options.ColorFilter != AsciiColorFilter.Original;
 
-        var doc = new AsciiDocument(outW, outH, useColor, options.DefaultForegroundArgb);
+        var doc = new AsciiDocument(outW, outH, useColor, options.DefaultForegroundArgb)
+        {
+            HasCellBackdrop = useColor
+        };
 
         double cellW = (double)srcW / outW;
         double cellH = (double)srcH / outH;

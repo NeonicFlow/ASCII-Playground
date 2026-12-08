@@ -52,6 +52,10 @@ public sealed class AsciiCanvasControl : FrameworkElement
         DependencyProperty.Register(nameof(UnderlayImage), typeof(ImageSource), typeof(AsciiCanvasControl),
             new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender, OnBaseInvalidated));
 
+    public static readonly DependencyProperty CanvasBackgroundProperty =
+        DependencyProperty.Register(nameof(CanvasBackground), typeof(Color), typeof(AsciiCanvasControl),
+            new FrameworkPropertyMetadata(Colors.Black, FrameworkPropertyMetadataOptions.AffectsRender, OnBaseInvalidated));
+
     public AsciiEditorViewModel? ViewModel
     {
         get => (AsciiEditorViewModel?)GetValue(ViewModelProperty);
@@ -86,6 +90,12 @@ public sealed class AsciiCanvasControl : FrameworkElement
     {
         get => (ImageSource?)GetValue(UnderlayImageProperty);
         set => SetValue(UnderlayImageProperty, value);
+    }
+
+    public Color CanvasBackground
+    {
+        get => (Color)GetValue(CanvasBackgroundProperty);
+        set => SetValue(CanvasBackgroundProperty, value);
     }
 
     private double CellW => BaseCellW * Math.Clamp(Zoom, 0.3, 3.0);
@@ -289,7 +299,7 @@ public sealed class AsciiCanvasControl : FrameworkElement
         if (_isDragging)
         {
             var previewBrush = GetBrush(ViewModel.SelectedColorArgb);
-            var bgBrush = TryFindResource("InputBgBrush") as Brush ?? Brushes.Black;
+            var bgBrush = GetBrush(0xFF000000u | ((uint)CanvasBackground.R << 16) | ((uint)CanvasBackground.G << 8) | CanvasBackground.B);
             bool isErase = _isRightErasing || ViewModel.ActiveTool == EditorTool.Eraser;
             char previewGlyph = isErase ? ' ' : ViewModel.SelectedGlyph;
 
@@ -324,7 +334,7 @@ public sealed class AsciiCanvasControl : FrameworkElement
             double totalW = canvas.Width * cw;
             double totalH = canvas.Height * ch;
 
-            var bgBrush = TryFindResource("InputBgBrush") as Brush ?? Brushes.Black;
+            var bgBrush = GetBrush(0xFF000000u | ((uint)CanvasBackground.R << 16) | ((uint)CanvasBackground.G << 8) | CanvasBackground.B);
             var borderBrush = TryFindResource("BorderBrush") as Brush ?? Brushes.Gray;
 
             dc.DrawRectangle(bgBrush, new Pen(borderBrush, 1), new Rect(0, 0, totalW, totalH));

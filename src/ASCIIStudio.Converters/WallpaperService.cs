@@ -8,17 +8,9 @@ using Microsoft.Win32;
 
 namespace ASCIIStudio.Converters;
 
-public enum WallpaperSourceType
-{
-    Photo = 0,
-    AnimatedGif = 1,
-    Video = 2
-}
-
 public sealed record WallpaperOptions(
     int PixelWidth = 1920,
     int PixelHeight = 1080,
-    WallpaperSourceType SourceType = WallpaperSourceType.Photo,
     string Ramp = " .:-=+*#%@",
     string? MediaPath = null,
     int DetailWidthChars = 180,
@@ -29,7 +21,6 @@ public sealed record WallpaperOptions(
     double Saturation = 1.0,
     AsciiColorFilter ColorFilter = AsciiColorFilter.Original,
     bool StretchToFill = true,
-    bool EnableVideoAudio = false,
     Color ForegroundColor = default,
     Color BackgroundColor = default,
     bool ColoredImage = true);

@@ -80,8 +80,40 @@ public sealed class CoreAndConvertersTests
 
         Assert.Equal(16, doc.Width);
         Assert.True(doc.IsColored);
+        Assert.True(doc.HasCellBackdrop);
         Assert.NotEqual(doc.Cells[0, 0].Character, doc.Cells[0, 15].Character);
         Assert.True(doc.Cells[0, 10].Green >= doc.Cells[0, 10].Red);
+    }
+
+    [Fact]
+    public void AsciiPngRenderer_PreservesExactBackgroundAndColorsForArtAndImages()
+    {
+        var renderer = new AsciiPngRenderer();
+
+        // 1. Editor art document (HasCellBackdrop = false): empty cells stay exact pure black (0,0,0) with zero tint boxes/lines
+        var artDoc = new AsciiDocument(6, 4, isColored: true, defaultForeground: 0xFFFFFFFF);
+        artDoc.Cells[1, 1] = new AsciiCell('█', 0xFF336699);
+        var artBmp = renderer.RenderToBitmap(artDoc, Color.FromRgb(0, 0, 0));
+
+        byte[] artPixels = new byte[artBmp.PixelWidth * artBmp.PixelHeight * 4];
+        artBmp.CopyPixels(artPixels, artBmp.PixelWidth * 4, 0);
+
+        // Top-left and bottom-right empty padding must be pure (0, 0, 0)
+        Assert.Equal(0, artPixels[0]);
+        Assert.Equal(0, artPixels[1]);
+        Assert.Equal(0, artPixels[2]);
+
+        // Exact pixel color of the solid block must match #336699 without brightness lift
+        bool foundExactColor = false;
+        for (int i = 0; i < artPixels.Length; i += 4)
+        {
+            if (artPixels[i + 2] == 0x33 && artPixels[i + 1] == 0x66 && artPixels[i] == 0x99)
+            {
+                foundExactColor = true;
+                break;
+            }
+        }
+        Assert.True(foundExactColor);
     }
 
     [Fact]

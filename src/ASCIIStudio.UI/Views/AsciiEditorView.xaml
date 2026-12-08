@@ -233,6 +233,7 @@
                                                  Revision="{Binding Revision}"
                                                  ShowGrid="{Binding ShowGrid}"
                                                  Zoom="{Binding CanvasZoom}"
+                                                 CanvasBackground="{Binding CanvasBackgroundColor}"
                                                  UnderlayImage="{Binding UnderlayImage}"
                                                  UnderlayOpacity="{Binding UnderlayOpacity}"
                                                  Margin="10"/>
@@ -291,6 +292,22 @@
                         <TextBox Grid.Column="2" Text="{Binding CanvasHeight, UpdateSourceTrigger=PropertyChanged}"/>
                         <Button Grid.Column="3" Content="Set" Command="{Binding ResizeCanvasCommand}" Margin="6,0,0,0"/>
                     </Grid>
+
+                    <TextBlock Text="{Binding Loc[CanvasBgLabel]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
+                    <Grid Margin="0,4,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="26"/>
+                            <ColumnDefinition Width="6"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Background="{Binding CanvasBackgroundHex}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Height="24"/>
+                        <TextBox Grid.Column="2" Text="{Binding CanvasBackgroundHex, UpdateSourceTrigger=PropertyChanged}"/>
+                    </Grid>
+                    <UniformGrid Columns="3" Margin="0,0,0,6">
+                        <Button Content="{Binding Loc[BgFromColor]}" Command="{Binding SetBackgroundFromSelectedCommand}" Margin="0,0,2,0" Padding="2,2" FontSize="11"/>
+                        <Button Content="#000" Command="{Binding SetBackgroundHexCommand}" CommandParameter="#000000" Margin="1,0,1,0" Padding="2,2" FontSize="11"/>
+                        <Button Content="#FFF" Command="{Binding SetBackgroundHexCommand}" CommandParameter="#FFFFFF" Margin="2,0,0,0" Padding="2,2" FontSize="11"/>
+                    </UniformGrid>
 
                     <TextBlock Text="──────────────────────" Foreground="{DynamicResource BorderBrush}" Margin="0,4,0,6"/>
                     <TextBlock Text="{Binding Loc[TraceUnderlay]}" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"/>
